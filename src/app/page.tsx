@@ -10,7 +10,7 @@ import Reveal from "@/components/motion/Reveal";
 
 export default function Home() {
   return (
-    <main className="relative ">
+    <main className="relative overflow-x-clip">
       <section>
         <HomeNav />
       </section>

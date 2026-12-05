@@ -5,8 +5,8 @@ import HeroTestCard from "./HeroTestCard";
 
 export default function Hero() {
   return (
-    <div className="mx-auto grid max-w-7xl grid-cols-12 items-center gap-10 px-6 pt-28 sm:pt-36 lg:min-h-[44rem] lg:pt-32">
-      <div className="col-span-12 lg:col-span-6">
+    <div className="mx-auto grid max-w-7xl grid-cols-1 lg:grid-cols-12 items-center gap-10 px-6 pt-28 sm:pt-36 lg:min-h-[44rem] lg:pt-32">
+      <div className="min-w-0 lg:col-span-6">
         <h1 className="enter font-heading text-4xl font-extrabold leading-tight text-gray-900 sm:text-5xl xl:text-6xl">
           Practise exams that feel like the real thing
         </h1>
@@ -32,7 +32,7 @@ export default function Hero() {
           <DemoButtons />
         </div>
       </div>
-      <div className="col-span-12 lg:col-span-6">
+      <div className="min-w-0 lg:col-span-6">
         <HeroTestCard />
       </div>
     </div>
