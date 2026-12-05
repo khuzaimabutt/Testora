@@ -4,8 +4,11 @@ import { db } from "./lib/db";
 import { getUserById } from "./actions/user";
 
 export default authMiddleware({
-  publicRoutes: ["/", "/sample-test", "/api/demo(.*)", "/api/cron(.*)"],
+  publicRoutes: ["/", "/sample-test", "/demo", "/demo/(.*)", "/api/demo(.*)", "/api/cron(.*)"],
   afterAuth: (auth, req) => {
+    // Browser-only demo mode holds no account data, so signed-in visitors may open it too.
+    const { pathname } = req.nextUrl;
+    if (pathname === "/demo" || pathname.startsWith("/demo/")) return;
     if (auth.userId && auth.isPublicRoute) {
       // const existingUser = await db.user.findUnique({
       //   where: {

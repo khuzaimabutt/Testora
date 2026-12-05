@@ -1,3 +1,14 @@
+# Testora
+
+Live: https://testora-evaluator.vercel.app
+
+## Demo mode
+
+The hosted database for this project is paused, so account dashboards on the live site cannot load data.
+Demo mode at `/demo` offers a student view (sample tests with a timer, score, answer review and history)
+and a teacher view (create, preview and take a test). It needs no account and no database, and everything
+is saved in your browser.
+
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
 ## Getting Started

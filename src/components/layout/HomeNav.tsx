@@ -12,6 +12,7 @@ import {
 
 const navLinks = [
   { label: "Home", href: "/" },
+  { label: "Demo mode", href: "/demo" },
   { label: "Sample test", href: "/sample-test" },
   { label: "Tests", href: "#feature-test" },
   { label: "About Us", href: "#about-us" },
