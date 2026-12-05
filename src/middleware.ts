@@ -4,11 +4,11 @@ import { db } from "./lib/db";
 import { getUserById } from "./actions/user";
 
 export default authMiddleware({
-  publicRoutes: ["/", "/sample-test", "/demo", "/demo/(.*)", "/api/demo(.*)", "/api/cron(.*)"],
+  // These pages use no account data. Skipping Clerk here avoids its first-visit
+  // loading screen, so they open straight away and without the account service.
+  ignoredRoutes: ["/", "/sample-test", "/demo", "/demo/(.*)"],
+  publicRoutes: ["/api/demo(.*)", "/api/cron(.*)"],
   afterAuth: (auth, req) => {
-    // Browser-only demo mode holds no account data, so signed-in visitors may open it too.
-    const { pathname } = req.nextUrl;
-    if (pathname === "/demo" || pathname.startsWith("/demo/")) return;
     if (auth.userId && auth.isPublicRoute) {
       // const existingUser = await db.user.findUnique({
       //   where: {
