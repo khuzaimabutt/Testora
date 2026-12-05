@@ -256,7 +256,7 @@ const Sidebar =  ({ role, userId }: { role: string; userId: string }) => {
             height={300}
           />
           <Package2 className="h-6 w-6 sr-only" />
-          <span className="sr-only">CertiAI</span>
+          <span className="sr-only">Testora</span>
         </Link>
         </div>
  
@@ -297,7 +297,7 @@ const Sidebar =  ({ role, userId }: { role: string; userId: string }) => {
                 height={77}
               />
               <Package2 className="h-6 w-6 sr-only" />
-              <span className="sr-only">CertiAI</span>
+              <span className="sr-only">Testora</span>
             </Link>
             {filteredItems.map((item, index) => (
               <Link

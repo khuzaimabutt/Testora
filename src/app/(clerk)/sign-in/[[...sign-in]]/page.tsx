@@ -38,7 +38,7 @@ export default function SignInPage({
         <DemoButtons className="mt-2 justify-center" />
         {searchParams?.demo && (
           <p className="mt-2 text-sm text-red-600">
-            The demo account is not available right now. Please sign up instead.
+            The demo account is not available right now. Please sign up, or try the sample test.
           </p>
         )}
         <DemoCredentials />

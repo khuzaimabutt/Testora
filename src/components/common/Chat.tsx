@@ -150,7 +150,7 @@ export default function Chat() {
         <div className="mx-auto flex max-w-2xl items-center justify-between px-1">
          {
           messages.length < 2 && <div className="space-y-4 absolute top-[20%]">
-          <h1 className="font-serif text-2xl font-medium">Certi-AI Chatbot</h1>
+          <h1 className="font-serif text-2xl font-medium">Testora Chatbot</h1>
            <h1 className="font-serif text-3xl md:text-5xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-primary via-green-500 to-indigo-400">Hello, {user?.fullName}</h1>
           <p className="font-serif text-3xl font-semibold text-gray-400">How can I help you today?</p>
           </div>

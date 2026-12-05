@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-// Fades and lifts its children in the first time they scroll into view.
-// The hidden state exists only in CSS under prefers-reduced-motion:
-// no-preference, so reduced-motion users see the content straight away.
+// Fades and lifts its children in when they scroll into view.
+// Content is visible by default (server render, no JavaScript, failed
+// hydration). Only after mount, and only for blocks that start below the fold,
+// is the hidden state applied; a timer reveals everything regardless.
 export default function Reveal({
   children,
   className = "",
@@ -14,15 +15,19 @@ export default function Reveal({
   delay?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [armed, setArmed] = useState(false);
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setShown(true);
+    const canObserve = typeof IntersectionObserver !== "undefined";
+    const top = el.getBoundingClientRect().top;
+    if (!canObserve || top < window.innerHeight) {
       return;
     }
+    setArmed(true);
+    const fallback = window.setTimeout(() => setShown(true), 2500);
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -30,16 +35,25 @@ export default function Reveal({
           io.disconnect();
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+      { threshold: 0.05, rootMargin: "0px 0px -40px 0px" }
     );
     io.observe(el);
-    return () => io.disconnect();
+    const onScroll = () => {
+      // belt and braces: anything above the bottom edge is shown
+      if (el.getBoundingClientRect().top < window.innerHeight) setShown(true);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      io.disconnect();
+      window.clearTimeout(fallback);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   return (
     <div
       ref={ref}
-      className={`reveal ${shown ? "reveal-in" : ""} ${className}`}
+      className={`${armed ? "reveal" : ""} ${armed && shown ? "reveal-in" : ""} ${className}`}
       style={delay ? { transitionDelay: `${delay}ms` } : undefined}
     >
       {children}
