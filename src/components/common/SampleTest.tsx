@@ -7,6 +7,7 @@ import {
   SAMPLE_SECONDS,
   SAMPLE_TITLE,
 } from "@/lib/sample-test";
+import ScoreRing from "@/components/common/ScoreRing";
 import Wordmark from "@/components/layout/Wordmark";
 
 function fmt(s: number) {
@@ -62,16 +63,27 @@ export default function SampleTest() {
 
       <div className="mx-auto max-w-3xl px-5 py-10">
         {!started && (
-          <section className="rounded-3xl border bg-white p-8 shadow-sm">
-            <p className="text-sm font-semibold uppercase tracking-wider text-gray-600">Sample test</p>
-            <h1 className="mt-2 font-heading text-3xl font-bold text-gray-900">{SAMPLE_TITLE}</h1>
-            <p className="mt-3 text-gray-700">
-              {total} multiple-choice questions, {fmt(SAMPLE_SECONDS)} on the clock, and your score the moment you
-              finish. No account needed, and nothing is saved.
+          <section className="rounded-[2rem] border bg-white p-6 shadow-sm sm:p-10">
+            <p className="text-sm font-bold uppercase tracking-widest text-gray-600">Sample test</p>
+            <h1 className="mt-3 font-heading text-4xl font-extrabold leading-tight text-gray-900 sm:text-5xl">{SAMPLE_TITLE}</h1>
+            <dl className="mt-6 grid grid-cols-3 gap-3">
+              {[
+                [String(total), "questions"],
+                [fmt(SAMPLE_SECONDS), "on the clock"],
+                ["0", "accounts needed"],
+              ].map(([big, small]) => (
+                <div key={small} className="flex flex-col-reverse justify-end rounded-2xl bg-gray-100 p-3 sm:p-4">
+                  <dt className="mt-1 text-xs font-semibold text-gray-700 sm:text-sm">{small}</dt>
+                  <dd className="font-heading text-3xl font-extrabold tabular-nums text-gray-900 sm:text-4xl">{big}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-5 text-gray-700">
+              You get your score the moment you finish, with every answer explained. Nothing is saved.
             </p>
             <button
               onClick={() => setStarted(true)}
-              className="mt-8 rounded-xl bg-gray-900 px-6 py-3 font-semibold text-white hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
+              className="mt-8 h-14 w-full rounded-2xl bg-gray-900 px-8 text-lg font-semibold text-white hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 sm:w-auto"
             >
               Start the test
             </button>
@@ -93,8 +105,13 @@ export default function SampleTest() {
                 <Clock className="h-4 w-4" aria-hidden="true" /> {fmt(left)}
               </p>
             </div>
-            <div className="mt-4 h-2 overflow-hidden rounded-full bg-gray-200" aria-hidden="true">
-              <div className="h-full bg-gray-900 transition-all" style={{ width: `${((index + 1) / total) * 100}%` }} />
+            <div className="mt-4 flex gap-1.5" aria-hidden="true">
+              {SAMPLE_QUESTIONS.map((s, n) => (
+                <div
+                  key={s.id}
+                  className={`h-2 flex-1 rounded-full ${n === index ? "bg-gray-900" : picked[s.id] !== undefined ? "bg-gray-500" : "bg-gray-200"}`}
+                />
+              ))}
             </div>
 
             <h1 className="mt-6 font-heading text-xl font-bold text-gray-900 sm:text-2xl">{q.text}</h1>
@@ -153,20 +170,25 @@ export default function SampleTest() {
 
         {started && done && (
           <section className="rounded-3xl border bg-white p-6 shadow-sm sm:p-8" aria-live="polite">
-            <p className="text-sm font-semibold uppercase tracking-wider text-gray-600">Your result</p>
-            <p className="mt-2 font-heading text-5xl font-bold text-gray-900">
-              {score} / {total}
-            </p>
-            <p className="mt-2 text-gray-700">
-              {Math.round((score / total) * 100)} percent. {left === 0 ? "Time ran out." : `Finished with ${fmt(left)} left.`}
-            </p>
+            <div className="flex flex-col items-center gap-6 rounded-3xl bg-gray-900 p-6 text-center text-white sm:flex-row sm:p-8 sm:text-left">
+              <ScoreRing score={score} total={total} size={150} tone="dark" />
+              <div>
+                <p className="text-sm font-bold uppercase tracking-widest text-gray-300">Your result</p>
+                <p className="mt-2 font-heading text-3xl font-extrabold sm:text-4xl">
+                  {score === total ? "Perfect score" : score >= total / 2 ? "Solid effort" : "Keep practising"}
+                </p>
+                <p className="mt-2 text-gray-200">
+                  {left === 0 ? "Time ran out." : `Finished with ${fmt(left)} left.`} Review each answer below.
+                </p>
+              </div>
+            </div>
 
             <ul className="mt-8 grid gap-4">
               {SAMPLE_QUESTIONS.map((item, n) => {
                 const ok = picked[item.id] === item.answer;
                 const chosen = picked[item.id];
                 return (
-                  <li key={item.id} className="rounded-2xl border bg-gray-50 p-4">
+                  <li key={item.id} className={`rounded-2xl border-l-4 border bg-gray-50 p-4 ${ok ? "border-l-green-700" : "border-l-red-700"}`}>
                     <p className="flex items-start gap-2 font-semibold text-gray-900">
                       {ok ? (
                         <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-700" aria-label="Correct" />
@@ -177,7 +199,7 @@ export default function SampleTest() {
                     </p>
                     <p className="mt-2 text-sm text-gray-700">
                       Your answer: {chosen === undefined ? "No answer" : item.options[chosen]}
-                      {!ok && <> . Correct answer: <strong>{item.options[item.answer]}</strong></>}
+                      {!ok && <>. Correct answer: <strong>{item.options[item.answer]}</strong></>}
                     </p>
                     <p className="mt-1 text-sm text-gray-700">{item.explain}</p>
                   </li>

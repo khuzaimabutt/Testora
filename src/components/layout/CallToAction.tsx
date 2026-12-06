@@ -4,8 +4,8 @@ import DemoButtons from "@/components/common/DemoButtons";
 
 export default function CallToAction() {
   return (
-    <div className="mx-auto max-w-6xl rounded-3xl bg-gray-900 px-8 py-14 text-center text-white sm:px-16">
-      <h2 className="font-heading text-3xl font-bold sm:text-4xl">Start practising today</h2>
+    <div className="mx-auto max-w-6xl rounded-[2rem] bg-gray-900 px-6 py-14 text-center text-white sm:rounded-[4rem] sm:px-16 sm:py-20">
+      <h2 className="font-heading text-4xl font-extrabold sm:text-6xl">Start practising today</h2>
       <p className="mx-auto mt-4 max-w-xl text-gray-300">
         Try the teacher and student views in demo mode, or take a quick sample test. Neither needs an account.
       </p>

@@ -8,6 +8,7 @@ import {
 } from "@/lib/browser-demo/store";
 import { useDemoStore } from "./DemoStore";
 import { btn, btnOutline, card, Missing } from "./ui";
+import ScoreRing from "@/components/common/ScoreRing";
 
 export function StudentHome() {
   const { state } = useDemoStore();
@@ -110,8 +111,12 @@ function Runner({ test }: { test: DemoTest }) {
   if (deadline === null) {
     return (
       <section className={card}>
-        <p className="text-sm font-semibold uppercase tracking-wider text-gray-600">Timed test</p>
-        <h1 className="mt-2 break-words font-heading text-3xl font-bold">{test.title}</h1>
+        <p className="text-sm font-bold uppercase tracking-widest text-gray-600">Timed test</p>
+        <h1 className="mt-2 break-words font-heading text-3xl font-extrabold sm:text-4xl">{test.title}</h1>
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <div className="rounded-2xl bg-gray-100 p-3"><p className="font-heading text-3xl font-extrabold tabular-nums">{test.questions.length}</p><p className="text-sm font-semibold text-gray-700">questions</p></div>
+          <div className="rounded-2xl bg-gray-100 p-3"><p className="font-heading text-3xl font-extrabold tabular-nums">{formatTime(test.seconds)}</p><p className="text-sm font-semibold text-gray-700">on the clock</p></div>
+        </div>
         <p className="mt-3 text-gray-700">
           {test.questions.length} multiple-choice question(s), {formatTime(test.seconds)} on the clock. Your attempt is
           saved when you finish or time runs out. Leaving the page before that discards it.
@@ -140,6 +145,14 @@ function Runner({ test }: { test: DemoTest }) {
         >
           <Clock className="h-4 w-4" aria-hidden="true" /> {formatTime(left)}
         </p>
+      </div>
+      <div className="mt-4 flex gap-1.5" aria-hidden="true">
+        {test.questions.map((s, n) => (
+          <div
+            key={s.id}
+            className={`h-2 min-w-0 flex-1 rounded-full ${n === index ? "bg-gray-900" : picked[s.id] !== undefined ? "bg-gray-500" : "bg-gray-200"}`}
+          />
+        ))}
       </div>
       <h1 className="mt-6 break-words font-heading text-xl font-bold sm:text-2xl">{q.text}</h1>
       <div role="radiogroup" aria-label="Answer options" className="mt-5 grid gap-3">
@@ -181,17 +194,22 @@ export function AttemptReview({ id }: { id: string }) {
     <section className={card}>
       <p className="text-sm font-semibold uppercase tracking-wider text-gray-600">Result</p>
       <h1 className="mt-1 break-words font-heading text-2xl font-bold">{a.title}</h1>
-      <p className="mt-3 font-heading text-5xl font-bold" data-testid="score">{scoreOf(a)} / {a.questions.length}</p>
-      <p className="mt-2 text-gray-700">
-        {percentOf(a)} percent. {a.timedOut ? "Time ran out." : `Time used: ${formatTime(a.secondsUsed)}.`}
-      </p>
+      <div className="mt-4 flex flex-col items-center gap-5 rounded-3xl bg-gray-900 p-6 text-center text-white sm:flex-row sm:text-left">
+        <ScoreRing score={scoreOf(a)} total={a.questions.length} size={140} tone="dark" />
+        <div className="min-w-0">
+          <p className="font-heading text-4xl font-extrabold" data-testid="score">{scoreOf(a)} / {a.questions.length}</p>
+          <p className="mt-2 text-gray-200">
+            {percentOf(a)} percent. {a.timedOut ? "Time ran out." : `Time used: ${formatTime(a.secondsUsed)}.`}
+          </p>
+        </div>
+      </div>
       <h2 className="mt-8 font-heading text-xl font-bold">Answer review</h2>
       <ul className="mt-3 grid gap-4">
         {a.questions.map((q, n) => {
           const chosen: number | undefined = a.picked[q.id];
           const ok = chosen === q.answer;
           return (
-            <li key={q.id} className="rounded-2xl border bg-gray-50 p-4">
+            <li key={q.id} className={`rounded-2xl border border-l-4 bg-gray-50 p-4 ${ok ? "border-l-green-700" : "border-l-red-700"}`}>
               <p className="flex items-start gap-2 font-semibold">
                 {ok ? (
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-700" aria-label="Correct" />

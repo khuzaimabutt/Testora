@@ -18,7 +18,7 @@ async function loadTests() {
 
 const SAMPLE_CARDS = [
   { title: "General knowledge sample test", detail: "5 questions, 3 minutes, instant score" },
-  { title: "Create your own tests", detail: "Teachers write questions or draft them with AI, then publish" },
+  { title: "Create your own tests", detail: "Teachers write questions, set a time limit, then publish" },
   { title: "Review every answer", detail: "Students see correct answers and explanations after each attempt" },
 ];
 
@@ -28,17 +28,15 @@ const FeatureTest = async () => {
   return (
     <section id="tests" className="max-container max-sm:mt-12">
       <div className="flex flex-col gap-5">
-        <p className="text-4xl font-bold font-heading">
-          Our <span className="text-primary">Popular</span> Tests
-        </p>
-        <p className="lg:max-w-lg text-gray-500">
-            Enhance your exam readiness with our curated selection of practice tests. 
-          Explore our wide range of subjects and find the perfect tests to challenge your 
-          knowledge and sharpen your skills.
+        <h2 className="font-heading text-4xl font-extrabold text-gray-900 sm:text-5xl">
+          Tests you can <span className="text-primary">open</span>
+        </h2>
+        <p className="lg:max-w-lg text-gray-700">
+          Published tests appear here. Until then, start with the free sample test.
         </p>
 
         <div
-          className="flex gap-5 mt-16 overflow-x-auto snap-x snap-mandatory pb-4 -mx-8 px-8 md:mx-0 md:px-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-14 md:overflow-visible"
+          className="flex gap-5 mt-10 overflow-x-auto snap-x snap-mandatory pb-4 -mx-8 px-8 md:mx-0 md:px-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-14 md:overflow-visible"
         >
           {published.length === 0 &&
             SAMPLE_CARDS.map((c, i) => (
