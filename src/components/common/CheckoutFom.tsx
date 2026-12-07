@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import {
   useStripe,
   useElements,
@@ -30,6 +29,7 @@ const CheckoutForm = ({
   const stripe = useStripe();
   const elements = useElements();
   const [loading, setLoading] = useState(false);
+  const [problem, setProblem] = useState("");
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -47,14 +47,10 @@ const CheckoutForm = ({
       },
     });
 
+    // On success Stripe sends the browser to the return address, so only errors come back here.
     if (result.error) {
-      console.log(result.error.message);
+      setProblem(result.error.message ?? "The payment did not go through.");
       setLoading(false);
-    } else {
-      alert("Payment Successfull");
-      // Your customer will be redirected to your `return_url`. For some payment
-      // methods like iDEAL, your customer will be redirected to an intermediate
-      // site first to authorize the payment, then redirected to the `return_url`.
     }
   };
 
@@ -70,21 +66,11 @@ const CheckoutForm = ({
             <p className="text-gray-400">Check your item.</p>
             <div className="mt-8 space-y-3 rounded-lg border bg-white px-2 py-4 sm:px-6">
               <div className="flex flex-col rounded-lg bg-white sm:flex-row">
-                <Image
-                  className="m-2 h-24 w-28 rounded-md border object-cover object-center"
-                  src={
-                    testDetails.formData?.imageUrl ||
-                    "https://github.com/shadcn.png"
-                  }
-                  alt=""
-                  width={112}
-                  height={96}
-                />
                 <div className="flex w-full flex-col px-4 py-4">
                   <span className="font-semibold">{testDetails?.title}</span>
 
                   <p className="text-lg font-bold">
-                    ${testDetails?.price || 100}
+                    ${testDetails?.price}
                   </p>
                 </div>
               </div>
@@ -111,11 +97,12 @@ const CheckoutForm = ({
                   <p className="text-sm font-medium text-gray-900">Total</p>
                   <p className="text-2xl font-semibold text-gray-900">
                     {" "}
-                    ${testDetails?.price || 100}
+                    ${testDetails?.price}
                   </p>
                 </div>
               </CardContent>
               <CardFooter>
+                {problem && <p role="alert" className="mb-3 w-full text-sm font-semibold text-form-dark">{problem}</p>}
                 <Button
                   className={cn("mt-4 mb-8 w-full rounded-md")}
                   disabled={!stripe || loading}
