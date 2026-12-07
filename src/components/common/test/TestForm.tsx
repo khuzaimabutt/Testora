@@ -132,11 +132,8 @@ export default function TestForm({
   return (
     <Card className="w-full">
       <CardHeader>
-        <CardTitle>Design Your Test Adventure</CardTitle>
-        <CardDescription>
-          Craft the perfect quiz: Set titles, detail descriptions, determine
-          duration, price, and schedule. Begin creating your engaging quiz now!
-        </CardDescription>
+        <CardTitle>Test details</CardTitle>
+        <CardDescription>Name it, set the time and price, then add the questions.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -153,9 +150,6 @@ export default function TestForm({
                   <FormControl>
                     <Input placeholder="Basic maths, paper 1" {...field} className="max-w-sm" />
                   </FormControl>
-                  <FormDescription>
-                    This is your public test display title.
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -189,9 +183,6 @@ export default function TestForm({
                     <FormControl>
                       <Input placeholder="30" {...field} type="number" />
                     </FormControl>
-                    <FormDescription>
-                      This is your public test display duration.
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -206,9 +197,6 @@ export default function TestForm({
                     <FormControl>
                       <Input placeholder="0" {...field} type="number" />
                     </FormControl>
-                    <FormDescription>
-                      This is your public test display price.
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -219,7 +207,7 @@ export default function TestForm({
                 name="startAt"
                 render={({ field }) => (
                   <FormItem className="flex flex-col justify-end">
-                    <FormLabel>Date</FormLabel>
+                    <FormLabel>Opens on</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
                         <FormControl>
@@ -251,9 +239,6 @@ export default function TestForm({
                         />
                       </PopoverContent>
                     </Popover>
-                    <FormDescription>
-                      This Date is used to schedule the test.
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}

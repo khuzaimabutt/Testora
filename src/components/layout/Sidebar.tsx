@@ -1,4 +1,5 @@
 "use client";
+import Wordmark from "./Wordmark";
 import {
   Sheet,
   SheetContent,
@@ -21,7 +22,6 @@ import {
   UserRound,
 } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Button } from "../ui/button";
 import React, { use } from "react";
@@ -140,13 +140,8 @@ const SidebarContent = ({ role, userId }: { role: string; userId: string }) => {
   // ];
   return (
     <div>
-      <div className="h-12 mx-auto">
-        <Image
-          src="https://i.postimg.cc/nLFKWJ5z/Rectangle-1.png"
-          alt="Logo"
-          width={326}
-          height={77}
-        />
+      <div className="mx-auto flex h-12 items-center">
+        <Wordmark />
       </div>
       <Separator className="my-10" />
       <div className="flex flex-col space-y-8 ml-4">
@@ -246,17 +241,10 @@ const Sidebar =  ({ role, userId }: { role: string; userId: string }) => {
       <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
         <div>
         <Link
-          href="#"
-          className="h-28 w-28 flex items-center gap-2 text-lg font-semibold md:text-base"
+          href="/dashboard"
+          className="flex shrink-0 items-center gap-2 pr-4 text-lg font-semibold md:text-base"
         >
-          <Image
-            src="https://i.postimg.cc/nLFKWJ5z/Rectangle-1.png"
-            alt="Logo"
-            width={300}
-            height={300}
-          />
-          <Package2 className="h-6 w-6 sr-only" />
-          <span className="sr-only">Testora</span>
+          <Wordmark />
         </Link>
         </div>
  
@@ -287,17 +275,10 @@ const Sidebar =  ({ role, userId }: { role: string; userId: string }) => {
         <SheetContent side="left">
           <nav className="grid gap-6 text-lg font-medium">
             <Link
-              href="#"
+              href="/dashboard"
               className="flex items-center gap-2 text-lg font-semibold"
             >
-              <Image
-                src="https://i.postimg.cc/nLFKWJ5z/Rectangle-1.png"
-                alt="Logo"
-                width={150}
-                height={77}
-              />
-              <Package2 className="h-6 w-6 sr-only" />
-              <span className="sr-only">Testora</span>
+              <Wordmark />
             </Link>
             {filteredItems.map((item, index) => (
               <Link

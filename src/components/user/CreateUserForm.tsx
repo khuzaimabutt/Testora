@@ -98,12 +98,8 @@ export default function CreateUserForm({
   return (
     <Card className="max-w-xl">
       <CardHeader>
-        <CardTitle>Complete Your Profile</CardTitle>
-        <CardDescription>
-          Welcome aboard! Please provide a few more details to help us tailor
-          your experience. Your role, contact number, and location will enable
-          personalized services and support
-        </CardDescription>
+        <CardTitle>Finish setting up</CardTitle>
+        <CardDescription>Choose whether you are here to set tests or to sit them.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
