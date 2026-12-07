@@ -24,7 +24,6 @@ const CheckoutForm = ({
   testDetails: any;
   showTestCard?: boolean;
 }) => {
-  console.log(testDetails?.price);
 
   const stripe = useStripe();
   const elements = useElements();
@@ -92,7 +91,7 @@ const CheckoutForm = ({
                     , any future expiry date, any CVC and any postcode.
                   </div>
                 )}
-                <PaymentElement />
+                <PaymentElement options={{ wallets: { applePay: "never", googlePay: "never", link: "never" } } as never} />
                 <div className="mt-6 flex items-center justify-between">
                   <p className="text-sm font-medium text-gray-900">Total</p>
                   <p className="text-2xl font-semibold text-gray-900">
