@@ -107,8 +107,8 @@ export default function TestCard({
   return (
     <Card className="lift">
       <CardHeader>
-        <div className="flex justify-between items-center">
-          <CardTitle className="line-clamp-1 leading-1 mr-1">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <CardTitle className="min-w-0 break-words leading-tight">
             {title}
             <span
               className={`fade-in ml-2 align-middle text-xs font-medium ${

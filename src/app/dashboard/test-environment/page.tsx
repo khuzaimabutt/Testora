@@ -52,9 +52,9 @@ export default async function TestEnvironmentPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Test List</h1>
+      <h1 className="display text-4xl text-ink">My tests</h1>
       <p className="text-gray-600 text-sm">
-        Here you can view all the tests you have purchaseds.
+        Tests you have bought or added, ready to sit.
       </p>
 
       <div className="grid lg:grid-cols-3 md:grid-cols-2 gap-4 mt-10">

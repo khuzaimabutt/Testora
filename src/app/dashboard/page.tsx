@@ -196,7 +196,7 @@ export default async function DashboardPage() {
             </div>
           ))}
         </div>
-        <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
           <Card className="xl:col-span-2">
             <CardHeader className="flex flex-row items-center">
               {role === "admin" && (
@@ -252,7 +252,7 @@ export default async function DashboardPage() {
                 </>
               )}
             </CardHeader>
-            <CardContent>
+            <CardContent className="overflow-x-auto">
               {role == "admin" && (
                 <Table>
                   <TableHeader>

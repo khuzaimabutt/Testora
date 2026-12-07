@@ -31,7 +31,7 @@ export default async function CreateTestPage() {
     <div>
       <div className="flex flex-col justify-between pr-4">
         <div className="flex max-sm:flex-col justify-between">
-          <h1 className="text-2xl font-semibold mb-2 sm:mb-10">Test List</h1>
+          <h1 className="display text-4xl text-ink mb-2 sm:mb-10">Tests</h1>
           {
             (role === "instructor" && (
               <div className="space-x-2">

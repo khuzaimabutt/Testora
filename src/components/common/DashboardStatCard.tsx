@@ -22,7 +22,7 @@ export default function DashboardStatCard({
     icon,
   }: CardItem) {
   return (
-    <Card style={{ backgroundColor: '#FFDDDD' }}>
+    <Card className="rounded-none border-x-0 border-b-0 border-t-2 border-ink shadow-none">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium">{text}</CardTitle>
         <div >
@@ -30,7 +30,7 @@ export default function DashboardStatCard({
         </div>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold">
+        <div className="display text-4xl text-ink">
           <CountUp value={amount} />
         </div>
         <p className="text-xs text-muted-foreground">{percentage}</p>

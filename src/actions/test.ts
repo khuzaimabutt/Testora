@@ -138,6 +138,7 @@ export async function createAiTest(prevState: unknown, formData: FormData) {
                           enum: ["MCQS", "Descriptive", "True/False"],
                           description: "The type of the question",
                         },
+                        answer: { type: "number", description: "For multiple choice, the 1-based number of the correct option" },
                       },
                     },
                   },
