@@ -171,7 +171,7 @@ export default function TestCard({
           <span className="flex max-sm:flex-col sm:space-x-6 mt-2">
             <span className="flex items-center gap-2">
               <Calendar size={16} />
-              {startAt.toDateString()}
+              {new Date(startAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Karachi" })}
             </span>
             <span className="flex items-center gap-2">
               <Clock size={16} />
