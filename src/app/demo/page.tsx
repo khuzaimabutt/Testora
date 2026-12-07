@@ -11,8 +11,8 @@ export default function DemoPage() {
       <div>
         <h1 className="display text-4xl text-ink sm:text-5xl">Try it without an account</h1>
         <p className="mt-2 max-w-xl text-ink/80">
-          Everything here stays in this browser. Card payments and AI features belong to signed-in accounts and are not
-          part of the demo.
+          Everything here stays in this browser. Card payments belong to signed-in accounts and are not part of the
+          demo.
         </p>
       </div>
       <div className="grid gap-5 sm:grid-cols-2">

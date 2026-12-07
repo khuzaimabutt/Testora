@@ -3,6 +3,7 @@ import TestCard from "@/components/common/TestCard";
 import FilterTest from "@/components/common/test/FilterTest";
 import { Button } from "@/components/ui/button";
 import { Test } from "@/types/types";
+import { aiReady } from "@/lib/ai";
 import { auth } from "@clerk/nextjs";
 
 import { Plus } from "lucide-react";
@@ -24,8 +25,7 @@ export default async function CreateTestPage() {
   const user = await getUserById(userId as string);
 
   const tests = await getTests(userId as string, role as string);
-
-  console.log(tests);
+  const withAi = role === "instructor" && (await aiReady());
 
   return (
     <div>
@@ -35,13 +35,15 @@ export default async function CreateTestPage() {
           {
             (role === "instructor" && (
               <div className="space-x-2">
+                {withAi && (
+                  <Button asChild variant="secondary">
+                    <Link href="/dashboard/chat">
+                      <Plus size={24} />
+                      Draft with AI
+                    </Link>
+                  </Button>
+                )}
                 <Button asChild>
-                  <Link href="/dashboard/chat">
-                    <Plus size={24} />
-                    Create AI Test
-                  </Link>
-                </Button>
-                <Button asChild variant="secondary">
                   <Link href="/dashboard/test/create-test">
                     <Plus size={24} />
                     Create Test
