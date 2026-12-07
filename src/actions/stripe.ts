@@ -31,6 +31,7 @@ export default async function stripeapi(
         amount: amount * 100,
         currency,
         description,
+        payment_method_types: ["card"],
         metadata: {
           ...tags,
           customer_name: name,
