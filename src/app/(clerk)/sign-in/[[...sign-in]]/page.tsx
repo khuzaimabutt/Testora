@@ -1,11 +1,10 @@
 import { SignIn } from "@clerk/nextjs";
-import AccountsOffline from "@/components/common/AccountsOffline";
+import SignedOutShell from "@/components/site/SignedOutShell";
 
 export default function SignInPage() {
   return (
-    <div className="flex flex-col items-center py-6">
+    <SignedOutShell>
       <SignIn />
-      <AccountsOffline />
-    </div>
+    </SignedOutShell>
   );
 }

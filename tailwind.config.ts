@@ -23,6 +23,12 @@ const config = {
         heading: ["var(--font-heading)", "system-ui", "sans-serif"],
       },
       colors: {
+        // The answer sheet: printed in one colour, filled in with pencil.
+        desk: "#E9EDF4",
+        ink: "#16213E",
+        graphite: "#25252B",
+        tick: "#176B47",
+        form: { DEFAULT: "#BF2B62", dark: "#99204D", line: "#F0C9D8", tint: "#FCF1F5" },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

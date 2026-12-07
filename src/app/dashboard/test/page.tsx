@@ -1,5 +1,4 @@
-import { getPublishedTests, getTestsByUserId } from "@/actions/test";
-import { getRole, getUserById } from "@/actions/user";
+import { getPublishedTests, getTestsByUserId, getRole, getUserById } from "@/lib/queries";
 import TestCard from "@/components/common/TestCard";
 import FilterTest from "@/components/common/test/FilterTest";
 import { Button } from "@/components/ui/button";

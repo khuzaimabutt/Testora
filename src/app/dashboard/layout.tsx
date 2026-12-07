@@ -1,4 +1,5 @@
-import { getRole } from "@/actions/user";
+import { redirect } from "next/navigation";
+import { getRole } from "@/lib/queries";
 import Sidebar from "@/components/layout/Sidebar";
 import Topnav from "@/components/layout/Topnav";
 import { currentUser } from "@clerk/nextjs";
@@ -13,6 +14,8 @@ export default async function layout({
 }>) {
   const user = await currentUser();
   const role = (await getRole()) as string;
+  // An account without a role has not finished signing up.
+  if (!role) redirect("/set-role");
 
   return (
     <div className="">

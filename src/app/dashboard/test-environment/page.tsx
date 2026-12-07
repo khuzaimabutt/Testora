@@ -1,5 +1,5 @@
+import { getRole } from "@/lib/queries";
 import { getPurchasedTestsByUserId } from "@/actions/payment";
-import { getRole } from "@/actions/user";
 import TestCard from "@/components/common/TestCard";
 
 import { auth } from "@clerk/nextjs";

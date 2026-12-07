@@ -1,38 +1,18 @@
-import { getSpecificTest } from "@/actions/test";
+import { redirect } from "next/navigation";
+import { getSpecificTest } from "@/lib/queries";
+import { canSitTest } from "@/lib/access";
+import { getViewer, hasPaid } from "@/lib/guard";
 import TestPage from "@/components/layout/TestPage";
 
-type Question = {
-  id: number;
-  question: string;
-  options: string[] ;
-  type: string;
-  answer?: number;
-  testId: number;
-};
+export default async function AttemptTestPage({ params }: { params: { id: string } }) {
+  const viewer = await getViewer();
+  const test = await getSpecificTest(Number(params.id) || 0);
+  if (!test || !canSitTest(viewer, test, await hasPaid(viewer.id, test.id))) redirect("/dashboard/test");
 
-async function getAttemptedTestsData(id: number) {
-  const data = await getSpecificTest(id);
-  return data;
-}
+  // Only what is needed to answer goes to the browser.
+  const items = [...test.questions]
+    .sort((a, b) => a.id - b.id)
+    .map((q) => ({ id: q.id, text: q.question, options: q.type === "True/False" ? ["True", "False"] : q.options }));
 
-export default async function AttemptTestPage({ params }: any) {
-  const id = params.id;
-  const testDetails = await getAttemptedTestsData(Number(id));
-  
-  const questions = testDetails?.questions as Question[];
-
-  return (
-    <div>
-      <div>
-        <TestPage
-          questions={(questions || []) as any}
-          testTime={testDetails?.duration ? testDetails?.duration * 60 : 0}
-          duration={testDetails?.duration || 30}
-          title={testDetails?.title || ""}
-          description={testDetails?.description || ""}
-          testId={testDetails?.id as number}
-        />
-      </div>
-    </div>
-  );
+  return <TestPage testId={test.id} title={test.title} seconds={test.duration * 60} items={items} />;
 }

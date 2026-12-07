@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/guard";
 import StatCard from "@/components/common/StatCard";
 import { DataTable } from "@/components/ui/data-table";
 import { FilePen, HandCoins, PersonStandingIcon } from "lucide-react";
@@ -13,6 +14,7 @@ async function getData(): Promise<TestTaker[]> {
 }
 
 export default async function TestTakerPage() {
+  await requireAdminPage();
   const data = await getData();
 
   return (

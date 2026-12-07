@@ -55,17 +55,14 @@ const formSchema = z.object({
       invalid_type_error: "Duration is required",
     })
     .positive("Duration must be a positive number")
-    .min(0, "Duration must be at least 5 minutes"),
+    .max(300, "Duration can be at most 300 minutes"),
   price: z.coerce
     .number({
       required_error: "price is required",
       invalid_type_error: "price is required",
     })
-    .positive({
-      message: "Price must be a positive integer.",
-    })
-    .min(1, {
-      message: "Price must be at least 1 dollar.",
+    .min(0, {
+      message: "Use 0 for a free test.",
     }),
   startAt: z.date({
     required_error: "A test date is required.",
@@ -76,7 +73,7 @@ type Question = {
   id: number;
   question: string;
   options: string[];
-  answer: number;
+  answer?: number;
   testId: number;
 };
 
@@ -154,7 +151,7 @@ export default function TestForm({
                 <FormItem>
                   <FormLabel>Title</FormLabel>
                   <FormControl>
-                    <Input placeholder="OCP" {...field} className="max-w-sm" />
+                    <Input placeholder="Basic maths, paper 1" {...field} className="max-w-sm" />
                   </FormControl>
                   <FormDescription>
                     This is your public test display title.
@@ -172,7 +169,7 @@ export default function TestForm({
                   <FormLabel>Description</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="This is a test description."
+                      placeholder="What the test covers"
                       {...field}
                     />
                   </FormControl>
@@ -188,9 +185,9 @@ export default function TestForm({
                 name="duration"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Duration</FormLabel>
+                    <FormLabel>Minutes allowed</FormLabel>
                     <FormControl>
-                      <Input placeholder="30 min" {...field} type="number" />
+                      <Input placeholder="30" {...field} type="number" />
                     </FormControl>
                     <FormDescription>
                       This is your public test display duration.
@@ -205,9 +202,9 @@ export default function TestForm({
                 name="price"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Price($)</FormLabel>
+                    <FormLabel>Price in dollars (0 is free)</FormLabel>
                     <FormControl>
-                      <Input placeholder="100 $" {...field} type="number" />
+                      <Input placeholder="0" {...field} type="number" />
                     </FormControl>
                     <FormDescription>
                       This is your public test display price.

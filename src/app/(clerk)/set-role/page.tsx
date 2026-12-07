@@ -1,3 +1,4 @@
+import { isSignupRole } from "@/lib/access";
 import { db } from "@/lib/db";
 import { auth, currentUser } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
@@ -39,6 +40,7 @@ export default async function RolePage() {
 
     console.log("Form Data", formData);
     const role = formData.get("role") as string;
+    if (!isSignupRole(role)) return;
     const location = formData.get("location") as string;
     const mobile = formData.get("mobile") as string;
 

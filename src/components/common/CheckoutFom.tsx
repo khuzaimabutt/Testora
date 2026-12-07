@@ -43,7 +43,7 @@ const CheckoutForm = ({
     const result = await stripe.confirmPayment({
       elements,
       confirmParams: {
-        return_url: `${process.env.NEXT_PUBLIC_SUCCESS_URL}${testDetails?.id}?price=${testDetails?.price}`,
+        return_url: `${window.location.origin}/payment-confirmation/${testDetails?.id}`,
       },
     });
 

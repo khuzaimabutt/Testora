@@ -1,11 +1,9 @@
 "use client";
-import { getSpecificTest } from "@/actions/test";
 import TestForm from "@/components/common/test/TestForm";
 import TestQuestionForm from "@/components/common/test/TestQuestionForm";
 
 import { Test } from "@/types/types";
 import { useEffect, useState } from "react";
-import { nullable, number } from "zod";
 
 const steps = [TestForm, TestQuestionForm];
 
@@ -13,7 +11,7 @@ type Question = {
   id: number;
   question: string;
   options: string[];
-  answer: number;
+  answer?: number;
   testId: number;
 };
 
@@ -42,8 +40,6 @@ export default function CreateTest({
 
   const nextStep = () => setCurrentStep((prev) => prev + 1);
   const prevStep = () => setCurrentStep((prev) => prev - 1);
-
-  console.log(testDetails);
 
   return (
     <div>

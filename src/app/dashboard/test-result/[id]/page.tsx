@@ -1,102 +1,36 @@
-import { getRecentTestResult } from "@/actions/test";
-import BotChat from "@/components/common/BotChat";
-import { Button } from "@/components/ui/button";
-import { Dot } from "lucide-react";
 import Link from "next/link";
-import CountUp from "@/components/motion/CountUp";
+import { redirect } from "next/navigation";
+import { getRecentTestResult, getSpecificTest } from "@/lib/queries";
+import MarkedPaper from "@/components/exam/MarkedPaper";
 import Celebrate from "@/components/motion/Celebrate";
-import React from "react";
 
-interface TestResultPageProps {
-  params: { id: number };
-}
+export default async function TestResultPage({ params }: { params: { id: string } }) {
+  const id = Number(params.id) || 0;
+  const [result, test] = await Promise.all([getRecentTestResult(id), getSpecificTest(id)]);
+  if (!result) redirect("/dashboard/test");
 
-export default async function TestResultPage({ params }: TestResultPageProps) {
-  const id = params.id as number;
-
-  const testsResult = await getRecentTestResult(id);
-
-  const totalQuestions = testsResult?.questions?.length || 0;
-  const totalCorrectAnswers = testsResult?.questions?.filter(
-    (question) => question.correctAnswer === question.userAnswer
-  ).length || 0;
-  const totalWrongAnswers = totalQuestions - totalCorrectAnswers;
-
-  const getAnswerStatus = (question: any) =>
-    question.correctAnswer === question.userAnswer ? "text-green-500" : "text-red-500";
+  const rows = result.questions.map((q) => ({
+    question: q.question,
+    options: q.type === "True/False" ? ["True", "False"] : q.options,
+    given: q.userAnswer,
+    correct: q.correctAnswer,
+    note: q.description,
+    status: q.score === "" ? ("unmarked" as const) : q.score === "1" ? ("right" as const) : ("wrong" as const),
+  }));
+  const total = Number(result.totalScore) || 0;
+  const passed = total > 0 && Number(result.gotScore || 0) / total >= 0.7;
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="relative bg-white shadow-md rounded-md p-6 flex flex-col items-center">
-        <h2 className="text-xl font-semibold mb-4">Test Result</h2>
-        <div className="flex flex-col space-y-2">
-
-          <div className="text-3xl font-bold">
-            <CountUp value={`${totalCorrectAnswers}/${totalQuestions}`} />
-          </div>
-
-          {totalCorrectAnswers / totalQuestions >= 0.7 && (
-            <span className="pass-pop text-green-500 font-semibold">Passed!</span>
-          )}
-          {totalCorrectAnswers / totalQuestions < 0.7 && (
-            <span className="text-red-500 font-semibold">Failed</span>
-          )}
-        </div>
-        {totalQuestions > 0 && totalCorrectAnswers / totalQuestions >= 0.7 && (
-          <Celebrate />
-        )}
-      </div>
-
-      <div className="mt-8">
-        {testsResult?.questions?.map((question, index) => (
-          <div key={index} className="mb-6 border rounded-md p-4">
-            <h3 className="text-lg font-medium mb-2">{question.question}</h3>
-            <div className="flex flex-col space-y-1">
-              {question?.type === "MCQS" && (
-                question?.options?.map((option, idx) => (
-                  <div key={idx} className="flex items-center space-x-2">
-                    <Dot />
-                    <span className={option === question.userAnswer ? getAnswerStatus(question) : "text-gray-700"}>{option}</span>
-                  </div>
-                ))
-              )}
-              {question?.type === "True/False" && (
-                <>
-                  <div className="flex items-center space-x-2">
-                    <Dot />
-                    <span className={question.userAnswer === "True" ? getAnswerStatus(question) : "text-gray-700"}>True</span>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Dot />
-                    <span className={question.userAnswer === "False" ? getAnswerStatus(question) : "text-gray-700"}>False</span>
-                  </div>
-                </>
-              )}
-              {question.correctAnswer !== question.userAnswer && (
-                <div>
-                  { <div className="text-green-500 text-sm font-italic">
-                      Correct Answer: {question.correctAnswer}
-                    </div>
-                  }
-
-                  <div className="text-sm font-italic">
-                    Description: {question.description}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        ))}
-        <div className="flex justify-center space-x-2">
-          <Button asChild>
-            <Link href={`/dashboard/test-environment/${id}`}>Retake</Link>
-          </Button>
-          <Button asChild>
-            <Link href={`/dashboard/test-environment`}>Back</Link>
-          </Button>
-        </div>
-        <BotChat id={id}/>
-      </div>
+    <div className="mx-auto max-w-3xl py-6">
+      {passed && <Celebrate />}
+      <MarkedPaper
+        title={test?.title ?? "Your paper"}
+        summary={total ? (passed ? "Passed. The pass mark is 70 percent." : "The pass mark is 70 percent.") : undefined}
+        rows={rows}
+      >
+        <Link href={`/dashboard/test-environment/${id}`} className="btn-form">Sit it again</Link>
+        <Link href="/dashboard/test" className="btn-line">Back to tests</Link>
+      </MarkedPaper>
     </div>
   );
 }

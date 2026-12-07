@@ -1,49 +1,31 @@
-import { createPayment } from "@/actions/payment";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { cn } from "@/lib/utils";
-import { CheckCircle } from "lucide-react";
 import Link from "next/link";
+import { confirmPurchase } from "@/lib/purchase";
 
 export default async function PaymentConfirmationPage({
   params,
   searchParams,
-}: any) {
-  const testId = params?.id;
-  console.log("testId", testId);
-  const price = searchParams?.price;
-  console.log("price", price);
-  await createPayment(Number(testId), Number(price));
+}: {
+  params: { id: string };
+  searchParams: { payment_intent?: string };
+}) {
+  const ok = await confirmPurchase(Number(params.id) || 0, searchParams.payment_intent);
+
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen">
-      <Card className={cn("max-w-md w-full")}>
-        <CardHeader className={cn("items-center")}>
-          <CheckCircle className={cn("text-green-500 w-12 h-12")} />
-          <CardTitle
-            className={cn("text-2xl font-semibold text-gray-800 mt-4")}
-          >
-            Payment Successful!
-          </CardTitle>
-          <CardDescription className={cn("text-center")}>
-            Purchase successful! You will find your test in the &apos;My
-            Tests&apos; section. Good luck!
-          </CardDescription>
-        </CardHeader>
-        <CardFooter className={cn("items-center justify-between")}>
-          <Button asChild variant="secondary">
-            <Link href="/dashboard">Go to Dashboard</Link>
-          </Button>
-          <Button asChild>
-            <Link href={`/dashboard/test-environment`}>Go to My Tests</Link>
-          </Button>
-        </CardFooter>
-      </Card>
-    </div>
+    <main className="flex min-h-screen items-center justify-center bg-desk px-4">
+      <section className="sheet w-full max-w-md p-8 pl-12 text-ink">
+        <h1 className="display text-4xl">{ok ? "Payment received" : "Payment not confirmed"}</h1>
+        <p className="mt-3 text-ink/80">
+          {ok
+            ? "The test is now in your list, ready to sit."
+            : "Stripe has not confirmed a payment for this test, so it was not added. If you were charged, try this page again in a minute."}
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href={ok ? "/dashboard/test-environment" : "/dashboard/test"} className="btn-form">
+            {ok ? "Go to my tests" : "Back to tests"}
+          </Link>
+          <Link href="/dashboard" className="btn-line">Dashboard</Link>
+        </div>
+      </section>
+    </main>
   );
 }

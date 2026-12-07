@@ -1,4 +1,3 @@
-"use server";
 import { NextApiRequest, NextApiResponse } from "next";
 import multer from "multer";
 import { Prisma } from "@prisma/client";

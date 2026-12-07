@@ -56,11 +56,11 @@ export default function DemoFrame({ children }: { children: ReactNode }) {
 
   return (
     <Ctx.Provider value={{ state, update }}>
-      <div className="min-h-screen bg-gray-50 text-gray-900">
-        <p role="note" className="bg-amber-300 px-4 py-2 text-center text-xs font-semibold text-gray-900 sm:text-sm">
+      <div className="min-h-screen bg-desk text-gray-900">
+        <p role="note" className="bg-ink text-white px-4 py-2 text-center text-xs font-semibold text-gray-900 sm:text-sm">
           Demo mode: sample data, saved in this browser. No account needed.
         </p>
-        <header className="border-b bg-white">
+        <header className="border-b-2 border-ink bg-white">
           <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-5 py-4">
             <Link href="/" aria-label="Testora home">
               <Wordmark />
@@ -82,8 +82,8 @@ export default function DemoFrame({ children }: { children: ReactNode }) {
                   key={n.href}
                   href={n.href}
                   aria-current={on ? "page" : undefined}
-                  className={`rounded-full border-2 px-4 py-1.5 text-sm font-semibold ${
-                    on ? "border-gray-900 bg-gray-900 text-white" : "border-gray-300 bg-white hover:border-gray-600"
+                  className={`border-2 px-4 py-1.5 text-sm font-semibold ${
+                    on ? "border-ink bg-ink text-white" : "border-[#d9dfea] bg-white text-ink hover:border-ink"
                   }`}
                 >
                   {n.label}

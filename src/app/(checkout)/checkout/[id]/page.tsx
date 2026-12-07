@@ -1,67 +1,32 @@
-import React from "react";
-import { getSpecificTest } from "@/actions/test";
-import Checkout from "@/components/common/Checkout";
-import { Test } from "@/types/types";
-import stripeapi from "@/actions/stripe";
+import { redirect } from "next/navigation";
 import { currentUser } from "@clerk/nextjs";
-import { getUserById } from "@/actions/user";
+import Checkout from "@/components/common/Checkout";
+import stripeapi from "@/actions/stripe";
+import { getSpecificTest, getUserById } from "@/lib/queries";
+import { getViewer, hasPaid } from "@/lib/guard";
+import { db } from "@/lib/db";
 import { isDemoUser } from "@/lib/demo";
+import { Test } from "@/types/types";
 
-const fetchPaymentIntent = async (
-  description: string,
-  price: number,
-  name: string,
-  location: string
-) => {
-  // const price = 800;
-  // console.log(course?.price);
-  //   const res = await fetch(backendUrl, {
-  //     method: "POST",
-  //     headers: {
-  //       "Content-Type": "application/json",
-  //     },
-  //     body: JSON.stringify({
-  //       currency: "usd",
-  //       amount: price,
-  //       description: description,
-  //     }),
-  //   });
-  //   const { client_secret: clientSecret } = await res.json();
-  //   return clientSecret;
-  // };
-  const res = await stripeapi(price, "usd", description, name, location);
-  return res;
-};
-
-async function getTestDetails(id: number) {
-  const data = await getSpecificTest(id);
-  return data;
-}
-
-export default async function page({ params }: any) {
+export default async function CheckoutPage({ params }: { params: { id: string } }) {
+  const viewer = await getViewer();
   const user = await currentUser();
-  const dbUser = await getUserById(user?.id as string);
+  const test = await getSpecificTest(Number(params.id) || 0);
+  if (!user || viewer.role !== "student" || !test?.published) redirect("/dashboard/test");
+  if (await hasPaid(viewer.id, test.id)) redirect("/dashboard/test-environment");
 
-  const id = params.id;
-  const testDetails = (await getTestDetails(Number(id))) as unknown as Test;
-  console.log(testDetails);
+  if (test.price === 0) {
+    await db.payment.create({ data: { userId: viewer.id, testId: test.id, amount: 0, status: "completed" } });
+    redirect("/dashboard/test-environment");
+  }
 
-  const clientSecret = (await fetchPaymentIntent(
-    testDetails?.title as string,
-    testDetails?.price as number,
-    dbUser?.name as string,
-    dbUser?.location as string
-  )) as any;
+  const profile = await getUserById(viewer.id);
+  const clientSecret = (await stripeapi(test.price, "usd", test.title, profile?.name ?? "", profile?.location ?? "", {
+    testId: String(test.id),
+    userId: viewer.id,
+  })) as never;
 
-  console.log(clientSecret);
-
-  return (
-    <div>
-      <Checkout
-        clientSecret={clientSecret}
-        testDetails={testDetails}
-        showTestCard={isDemoUser(user?.id)}
-      />
-    </div>
-  );
+  // The checkout form gets the title and price only, never the questions.
+  const details = { ...test, questions: [] };
+  return <Checkout clientSecret={clientSecret} testDetails={details as unknown as Test} showTestCard={true} />;
 }

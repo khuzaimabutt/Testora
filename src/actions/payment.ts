@@ -1,28 +1,8 @@
-"use server";
-
 import { db } from "@/lib/db";
 import { auth, currentUser } from "@clerk/nextjs";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-export async function createPayment(testId: number, amount: number) {
-  const user = await currentUser();
-  console.log(user?.id);
-
-  try {
-    const payment = await db.payment.create({
-      data: {
-        testId,
-        amount,
-        status: "completed",
-        userId: user?.id as string,
-      },
-    });
-  } catch (e) {
-    console.log("Error creating payment", e);
-    console.error(e);
-  }
-}
 
 export async function getPurchasedTestsStatus(testId: number, userId: string) {
   try {

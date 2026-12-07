@@ -1,5 +1,6 @@
+import { requirePersonPage } from "@/lib/guard";
+import { getPublishedTests, getTotalSpentByStudent } from "@/lib/queries";
 import { getPurchasedTestsByUserId } from "@/actions/payment";
-import { getPublishedTests ,getTotalSpentByStudent} from "@/actions/test";
 import { getTestTakersById } from "@/actions/test-taker";
 import ProfileCard from "@/components/common/ProfileCard";
 import TestCard from "@/components/common/TestCard";
@@ -35,6 +36,7 @@ export default async function ProfileDetailsPage({
 }: {
   params: { id: string };
 }) {
+  await requirePersonPage(params.id);
   const id = params?.id;
 
   const profileDetials = await getProfileDetails(id);

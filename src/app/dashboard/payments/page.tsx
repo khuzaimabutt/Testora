@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/guard";
 import { DataTable } from "@/components/ui/data-table";
 import { columns } from "./columns";
 import { getAllPayments } from "@/actions/payment";
@@ -9,6 +10,7 @@ async function getData(): Promise<Payment[]> {
   return data as Payment[];
 }
 export default async function PaymentPage() {
+  await requireAdminPage();
   const data = await getData();
 
   return (

@@ -1,18 +1,12 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Archivo, Inter } from "next/font/google";
 import "./globals.css";
 import "./motion.css";
 import { ClerkProvider } from "@clerk/nextjs";
-import { dark } from "@clerk/themes";
 import { Toaster } from "@/components/ui/toaster";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
-const heading = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-heading",
-  weight: ["600", "700", "800"],
-  display: "swap",
-});
+const heading = Archivo({ subsets: ["latin"], variable: "--font-heading", axes: ["wdth"], display: "swap" });
 
 export const metadata: Metadata = {
   title: "Testora",
@@ -31,13 +25,12 @@ export default function RootLayout({
           <style>{".reveal{opacity:1!important;transform:none!important}"}</style>
         </noscript>
         <ClerkProvider
-          appearance={{
-            variables: {
-              colorPrimary: "#cf4c41",
-            },
+          appearance={{ variables: { colorPrimary: "#BF2B62" } }}
+          localization={{
+            signIn: { start: { subtitle: "to continue to Testora" } },
+            signUp: { start: { subtitle: "to continue to Testora" }, emailCode: { subtitle: "to continue to Testora" } },
           }}
         >
-          
           {children}
           <Toaster />
         </ClerkProvider>

@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/guard";
 import { DataTable } from "@/components/ui/data-table";
 import { Instructor, columns } from "./columns";
 import { Modal } from "@/components/common/Modal";
@@ -124,6 +125,7 @@ async function getData(): Promise<Instructor[]> {
 }
 
 export default async function TestTakerPage() {
+  await requireAdminPage();
   const data = await getData();
   console.log(data);
   const user = await currentUser();

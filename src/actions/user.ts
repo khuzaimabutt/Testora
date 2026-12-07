@@ -3,185 +3,50 @@ import { db } from "@/lib/db";
 import { auth, clerkClient, currentUser } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
 import { isDemoUser, DEMO_DISABLED_MESSAGE } from "@/lib/demo";
+import { isAdmin, isSignupRole } from "@/lib/access";
+import { getViewer } from "@/lib/guard";
 
-export async function getRole() {
-  const { userId } = auth();
-  try {
-    const existingUser = await db.user.findUnique({
-      where: {
-        id: userId as string,
-      },
-    });
-
-    if (existingUser) return existingUser?.role;
-  } catch (e) {
-    console.log("Error", e);
-  }
-}
-
-export async function createUser(
-  name: string,
-  role: string,
-  location: string,
-  mobile: string
-) {
-  if (isDemoUser(auth().userId)) {
-    redirect("/dashboard");
-  }
-  console.log(name);
+export async function createUser(name: string, role: string, location: string, mobile: string) {
   const user = await currentUser();
-  const { userId } = auth();
-  const email = user?.emailAddresses[0].emailAddress;
-  const newName = name ? name : user?.firstName + " " + user?.lastName;
-  // const role = formData.get("role");
-  // const location = formData.get("location");
-  //const mobile = formData.get("mobile");
-
-  // Validate that name, mobile, role, and location are not empty
-
-  //  if (!newName || newName === "" || newName === "undefined" || !mobile || mobile === "" || mobile === "undefined" || !role || role === "" || role === "undefined" || !location || location === "" || location === "undefined") {
-  //   throw new Error("All fields are required");
-  // }
-
-  // // Validate mobile number
-  // const mobileRegex = /^[0-9\b+]+$/;
-  // if (!mobileRegex.test(mobile as string) || (mobile as string).length > 13) {
-  //   throw new Error("Invalid mobile number.");
-  // }
-
-  // // Validate location
-  // const locationRegex = /^[A-Za-z0-9\s,]+$/;
-  // if (!locationRegex.test(location as string)) {
-  //   throw new Error("Invalid location. Only alphabets, numbers, and spaces are allowed");
-  // }
-
-  // // Validate name
-  // const nameRegex = /^[A-Za-z\s]+$/;
-  // if (!nameRegex.test(newName as string)) {
-  //   throw new Error("Invalid name. Only alphabetic characters are allowed");
-  // }
+  if (!user) redirect("/sign-in");
+  if (isDemoUser(user.id) || !isSignupRole(role)) redirect("/dashboard");
 
   try {
-    const res = await db.user.create({
+    await db.user.create({
       data: {
-        id: userId as string,
-        name: newName as string,
-        email: email as string,
-        role: role as string,
-        profileImage: user?.imageUrl,
-        location: location as string,
-        mobile: mobile as string,
+        id: user.id,
+        name: (name || `${user.firstName ?? ""} ${user.lastName ?? ""}`).trim().slice(0, 80),
+        email: user.emailAddresses[0].emailAddress,
+        role,
+        profileImage: user.imageUrl,
+        location: location.slice(0, 120),
+        mobile: mobile.slice(0, 13),
       },
     });
   } catch (e) {
-    console.log("Error", e);
+    console.error("Could not create the profile");
   }
   redirect("/dashboard");
 }
 
-//get user by id
-export async function getUserById(id: string) {
-  try {
-    const user = await db.user.findUnique({
-      where: {
-        id: id,
-      },
-    });
-    return user;
-  } catch (e) {
-    console.log("Error", e);
-  }
-}
-
-//GET recent users
-export async function getRecentUsers() {
-  try {
-    const users = await db.user.findMany({
-      where: {
-        role: {
-          not: 'admin',
-        },
-      },
-      orderBy: {
-        joinedAt: "desc",
-      },
-      take: 5,
-    });
-    return users;
-  } catch (e) {
-    console.log("Error", e);
-  }
-}
-
-//delete users by id
-// export async function deleteUser(id: string) {
-//   try {
-//     await clerkClient.users.deleteUser(id);
-//     await db.payment.deleteMany({
-//       where: {
-//         userId: id,
-//       },
-//     });
-    
-//     await db.payment.deleteMany({
-//       where: {
-//         test: {
-//           userId: id,
-//         },
-//       },
-//     });
-
-  
-//     await db.test.deleteMany({
-//       where: {
-//         userId: id,
-//       },
-//     });
-
-   
-//     await db.payment.deleteMany({
-//       where: {
-//         userId: id,
-//       },
-//     });
-
-//     await db.user.delete({
-//       where: {
-//         id: id,
-//       },
-//     });
-
-
-//   } catch (e) {
-//     console.log("Error", e);
-//   }
-//   redirect("/dashboard/test-takers");
-  
-// }
-
-
-//
-
 export async function deleteUser(id: string) {
+  if (!isAdmin(await getViewer())) return { error: "Only an admin can remove accounts." };
   if (isDemoUser(auth().userId) || isDemoUser(id)) {
     return { error: DEMO_DISABLED_MESSAGE };
   }
   try {
-    // Delete all payments related to the user
     await db.payment.deleteMany({
       where: {
         userId: id,
       },
     });
 
-    // Get all test results related to the user
     const testResults = await db.testResult.findMany({
       where: {
         userId: id,
       },
     });
 
-    // Delete all question results related to each test result
     for (let testResult of testResults) {
       await db.questionResult.deleteMany({
         where: {
@@ -190,21 +55,18 @@ export async function deleteUser(id: string) {
       });
     }
 
-    // Now delete all test results related to the user
     await db.testResult.deleteMany({
       where: {
         userId: id,
       },
     });
 
-    // Get all tests related to the user
     const tests = await db.test.findMany({
       where: {
         userId: id,
       },
     });
 
-    // Delete all questions related to each test
     for (let test of tests) {
       await db.question.deleteMany({
         where: {
@@ -213,14 +75,12 @@ export async function deleteUser(id: string) {
       });
     }
 
-    // Delete all tests related to the user
     await db.test.deleteMany({
       where: {
         userId: id,
       },
     });
 
-    // Finally, delete the user
     await db.user.delete({
       where: {
         id: id,
@@ -228,25 +88,22 @@ export async function deleteUser(id: string) {
     });
 
   } catch (e) {
-    console.log("Error", e);
   }
   redirect("/dashboard/test-takers");
 }
 
-
 export async function deleteInstructor(id: string) {
+  if (!isAdmin(await getViewer())) return { error: "Only an admin can remove accounts." };
   if (isDemoUser(auth().userId) || isDemoUser(id)) {
     return { error: DEMO_DISABLED_MESSAGE };
   }
   try {
-    // Get all tests related to the instructor
     const tests = await db.test.findMany({
       where: {
         userId: id,
       },
     });
 
-    // Delete all questions and payments related to each test
     for (let test of tests) {
       await db.question.deleteMany({
         where: {
@@ -261,14 +118,12 @@ export async function deleteInstructor(id: string) {
       });
     }
 
-    // Delete all test results related to the instructor
     const testResults = await db.testResult.findMany({
       where: {
         userId: id,
       },
     });
 
-    // Delete all question results related to each test result
     for (let testResult of testResults) {
       await db.questionResult.deleteMany({
         where: {
@@ -277,28 +132,24 @@ export async function deleteInstructor(id: string) {
       });
     }
 
-    // Now delete all test results related to the instructor
     await db.testResult.deleteMany({
       where: {
         userId: id,
       },
     });
 
-    // Delete all tests related to the instructor
     await db.test.deleteMany({
       where: {
         userId: id,
       },
     });
 
-    // Delete all payments related to the instructor
     await db.payment.deleteMany({
       where: {
         userId: id,
       },
     });
 
-    // Finally, delete the instructor
     await clerkClient.users.deleteUser(id);
     await db.user.delete({
       where: {
@@ -306,21 +157,6 @@ export async function deleteInstructor(id: string) {
       },
     });
   } catch (e) {
-    console.log("Error", e);
   }
   redirect("/dashboard/instructors");
-}
-
-//find total users whose role is student
-export async function getTotalStudents() {
-  try {
-    const totalStudents = await db.user.count({
-      where: {
-        role: "student",
-      },
-    });
-    return totalStudents;
-  } catch (e) {
-    console.log("Error", e);
-  }
 }

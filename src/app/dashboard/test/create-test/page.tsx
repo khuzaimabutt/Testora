@@ -1,38 +1,15 @@
-import { getSpecificTest } from "@/actions/test";
+import { redirect } from "next/navigation";
+import { getSpecificTest } from "@/lib/queries";
+import { canManageTest } from "@/lib/access";
+import { getViewer } from "@/lib/guard";
 import CreateTest from "@/components/layout/CreateTest";
 
-type Question = {
-  id: number;
-  question: string;
-  options: string[];
-  answer: number;
-  testId: number;
-};
+export default async function CreateTestPage({ searchParams }: { searchParams: { type?: string; id?: string } }) {
+  const viewer = await getViewer();
+  if (viewer.role !== "instructor" && viewer.role !== "admin") redirect("/dashboard");
 
-type TestDetails = {
-  id: number;
-  title: string;
-  description: string;
-  duration: number;
-  price: number;
-  startAt: Date;
-  userId: string;
-  questions: Question[];
-};
+  const editing = searchParams.id ? await getSpecificTest(Number(searchParams.id) || 0) : null;
+  if (searchParams.id && (!editing || !canManageTest(viewer, editing))) redirect("/dashboard/test");
 
-export default async function CreateTestPage({
-  searchParams,
-}: {
-  searchParams: any;
-}) {
-  const type = searchParams.type;
-  const testDetails = (await getSpecificTest(
-    Number(searchParams.id)
-  )) as TestDetails;
-
-  return (
-    <div>
-      <CreateTest testData={testDetails} type={type} />
-    </div>
-  );
+  return <CreateTest testData={(editing ?? undefined) as never} type={editing ? "edit" : searchParams.type ?? ""} />;
 }

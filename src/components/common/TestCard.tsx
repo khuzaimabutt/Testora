@@ -129,7 +129,7 @@ export default function TestCard({
               />
               <SubmitButton
                 variant={published ? "secondary" : "default"}
-                text={published ? "unpublish" : "Publish"}
+                text={published ? "Unpublish" : "Publish"}
               />
             </form>
           )}
@@ -146,7 +146,7 @@ export default function TestCard({
                     Start Test
                   </Link>
                 ) : (
-                  <span>Unable</span>
+                  <span>Opens later</span>
                 )}
               </Button>
             ) : (
@@ -159,7 +159,7 @@ export default function TestCard({
                   <span>Purchased</span>
                 ) : (
                   <Link href={`/checkout/${id}`}>
-                    {isPurchased ? "Purchased" : "Purchase"}
+                    {price ? "Purchase" : "Get it free"}
                   </Link>
                 )}
               </Button>
@@ -175,15 +175,15 @@ export default function TestCard({
             </span>
             <span className="flex items-center gap-2">
               <Clock size={16} />
-              {duration}
+              {duration} min
             </span>
           </span>
         </CardDescription>
       </CardHeader>
 
       <CardFooter className="flex-col space-y-4 items-start">
-        <div className="text-start flex-1 text-blue-300 text-md font-semibold ">
-          ${price}
+        <div className="text-start flex-1 text-md font-semibold text-form-dark">
+          {price ? `$${price}` : "Free"}
         </div>
         {role === "instructor" && (
           <div className="flex space-x-8">

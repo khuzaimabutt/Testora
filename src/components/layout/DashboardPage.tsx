@@ -1,3 +1,4 @@
+import { getAllTests, getPublishedTests, getSpecificTest, getTestsByUserId, getTotalEarningsByInstructor, getTotalSpentByStudent, getTotalTestsPurchasedByStudent, getRecentlyPurchasedTestsByStudent, countPublishedTests, getRole } from "@/lib/queries";
 import Link from "next/link";
 import {
   Activity,
@@ -45,8 +46,6 @@ import {
 } from "@/components/ui/table";
 import DashboardStatCard from "../common/DashboardStatCard";
 import { text } from "stream/consumers";
-import { getAllTests, getPublishedTests, getSpecificTest, getTestsByUserId, getTotalEarningsByInstructor, getTotalSpentByStudent, getTotalTestsPurchasedByStudent, getRecentlyPurchasedTestsByStudent, countPublishedTests } from "@/actions/test";
-import { getRole } from "@/actions/user";
 import { getLastFivePaymentsByUserId, getTotalPayments } from "@/actions/payment";
 import { getAllInstructors } from "@/actions/instructor";
 

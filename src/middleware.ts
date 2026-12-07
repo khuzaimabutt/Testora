@@ -1,24 +1,13 @@
 import { authMiddleware, redirectToSignIn } from "@clerk/nextjs";
 import { NextResponse } from "next/server";
-import { db } from "./lib/db";
-import { getUserById } from "./actions/user";
 
 export default authMiddleware({
   // These pages use no account data. Skipping Clerk here avoids its first-visit
   // loading screen, so they open straight away and without the account service.
-  ignoredRoutes: ["/", "/sample-test", "/demo", "/demo/(.*)"],
+  ignoredRoutes: ["/", "/about", "/sample-test", "/demo", "/demo/(.*)"],
   publicRoutes: ["/api/demo(.*)", "/api/cron(.*)"],
   afterAuth: (auth, req) => {
     if (auth.userId && auth.isPublicRoute) {
-      // const existingUser = await db.user.findUnique({
-      //   where: {
-      //     id: auth.userId as string,
-      //   },
-      // });
-
-      // if (!existingUser) {
-      //   return NextResponse.redirect(new URL("/set-role", req.url));
-      // }
       const path = "/dashboard";
       const redirect = new URL(path, req.url);
       return NextResponse.redirect(redirect);

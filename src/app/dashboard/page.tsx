@@ -1,3 +1,4 @@
+import { getAllTests, getPublishedTests, getSpecificTest, getTestsByUserId, getTotalEarningsByInstructor, getTotalSpentByStudent, getTotalTestsPurchasedByStudent, getRecentlyPurchasedTestsByStudent, getRecentPurchasedTests, countPublishedTests, getPurchasedTests, getRecentAddedTestsbyInstructor, getAllPublishedTests, getRecentTestResultsbyTestTaker, getRecentUsers, getRole, getTotalStudents } from "@/lib/queries";
 import Link from "next/link";
 import {
   Activity,
@@ -45,23 +46,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { text } from "stream/consumers";
-import {
-  getAllTests,
-  getPublishedTests,
-  getSpecificTest,
-  getTestsByUserId,
-  getTotalEarningsByInstructor,
-  getTotalSpentByStudent,
-  getTotalTestsPurchasedByStudent,
-  getRecentlyPurchasedTestsByStudent,
-  getRecentPurchasedTests,
-  countPublishedTests,
-  getPurchasedTests,
-  getRecentAddedTestsbyInstructor,
-  getAllPublishedTests,
-  getRecentTestResultsbyTestTaker,
-} from "@/actions/test";
-import { getRecentUsers, getRole, getTotalStudents } from "@/actions/user";
 import {
   getLastFivePaymentsByUserId,
   getTotalPayments,
@@ -602,8 +586,6 @@ export default async function DashboardPage() {
 // import { getAllTestTakers } from "@/actions/test-taker";
 // import { getAllInstructors } from "@/actions/instructor";
 // import { PaymentGraphCard } from "@/components/common/PaymentGraphCard";
-// import { DashboardPage } from "@/components/layout/DashboardPage";
-// import Footer from "@/components/layout/Footer";
 
 // async function getTestTakers() {
 //   const data = await getAllTestTakers();

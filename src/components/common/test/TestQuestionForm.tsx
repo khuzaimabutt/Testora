@@ -90,10 +90,10 @@ export default function TestQuestionForm({
   prevStep: () => void;
   type: string;
 }) {
-  console.log(type);
   const [loading, setLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [options, setOptions] = useState<string[]>([]);
+  const [correct, setCorrect] = useState<number | undefined>(undefined);
   const [editingQuestionIndex, setEditingQuestionIndex] = useState<
     number | null
   >(null);
@@ -112,6 +112,7 @@ export default function TestQuestionForm({
     // alert(JSON.stringify(question.answer));
     form.setValue("question", question.question);
     setOptions(question.options);
+    setCorrect(question.answer ?? undefined);
     // form.setValue("answer", question.answer);
     setIsModalOpen(true);
   };
@@ -124,6 +125,7 @@ export default function TestQuestionForm({
         question: values.question,
         options: values.options,
         type: values.options.length > 0 ? "MCQS" : "Descriptive",
+        answer: correct,
       };
       setTestDetails({ ...testDetails, questions: updatedQuestions });
       setEditingQuestionIndex(null);
@@ -136,14 +138,16 @@ export default function TestQuestionForm({
             question: values.question,
             options: values.options,
             type: values.options.length > 0 ? "MCQS" : "Descriptive",
+            answer: correct,
           },
         ],
       };
       setTestDetails(updatedTestDetails as TestDetails);
     }
-    console.log(testDetails);
     form.reset();
     setOptions([]);
+    setCorrect(undefined);
+    setIsModalOpen(false);
     setLoading(false);
   }
 
@@ -175,11 +179,9 @@ export default function TestQuestionForm({
   return (
     <Card className="w-full">
       <CardHeader>
-        <CardTitle>Craft Your Questions</CardTitle>
+        <CardTitle>Questions</CardTitle>
         <CardDescription>
-          Tailor engaging tests with ease. Add questions, set options, and
-          specify correct answers in a few clicks. Ready to create an impactful
-          learning experience?
+          Add each question with its options, then mark which option is right. A question with no options is a written answer.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -238,8 +240,7 @@ export default function TestQuestionForm({
               <DialogTitle>Add Question</DialogTitle>
 
               <DialogDescription>
-                Make add to your question here. Click save when you&apos;re
-                done.
+                Write the question, add options, and mark the right one.
               </DialogDescription>
             </DialogHeader>
             <div className="grid py-4">
@@ -253,13 +254,10 @@ export default function TestQuestionForm({
                     name="question"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Title</FormLabel>
+                        <FormLabel>Question</FormLabel>
                         <FormControl>
-                          <Input placeholder="OCP" {...field} />
+                          <Input placeholder="Which planet is closest to the Sun?" {...field} />
                         </FormControl>
-                        <FormDescription>
-                          This is your public question display.
-                        </FormDescription>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -282,8 +280,20 @@ export default function TestQuestionForm({
                     )}
                   /> */}
 
+                  {options.length > 0 && (
+                    <p className="text-sm text-muted-foreground">Select the circle beside the right answer.</p>
+                  )}
                   {options.map((option, index) => (
                     <div key={index} className="space-y-0">
+                      <div className="flex items-center gap-3">
+                      <input
+                        type="radio"
+                        name="correct-option"
+                        aria-label={`Option ${index + 1} is correct`}
+                        checked={correct === index + 1}
+                        onChange={() => setCorrect(index + 1)}
+                        className="h-5 w-5 shrink-0 accent-green-700"
+                      />
                       <Input
                         placeholder={`Option ${index + 1}`}
                         value={option}
@@ -291,9 +301,13 @@ export default function TestQuestionForm({
                           handleOptionChange(index, e.target.value)
                         }
                       />
+                      </div>
                       <div
                         className="flex justify-end pt-2 cursor-pointer"
-                        onClick={() => handleRemoveOption(index)}
+                        onClick={() => {
+                          handleRemoveOption(index);
+                          setCorrect((c) => (c === index + 1 ? undefined : c && c > index + 1 ? c - 1 : c));
+                        }}
                       >
                         <span className="text-primary ">
                           <Trash className="h-3 w-3" />
@@ -310,20 +324,11 @@ export default function TestQuestionForm({
                     onClick={addOption}
                   >
                     <Plus className="h-4 w-4 mr-2" />
-                    Options
+                    Add option
                   </Button>
 
                   <DialogFooter>
-                    <Button
-                      disabled={form.getValues("question") === ""}
-                      type="submit"
-                      onClick={() => {
-                        if (form.getValues("question") !== "")
-                          setIsModalOpen(false);
-                      }}
-                    >
-                      Add
-                    </Button>
+<Button type="submit">Add</Button>
                     <DialogClose asChild></DialogClose>
                   </DialogFooter>
                 </form>
@@ -345,7 +350,7 @@ export default function TestQuestionForm({
              }
             }
           >
-            {type !== "edit" ? "Submit" : "edit"}
+            {type !== "edit" ? "Save test" : "Save changes"}
           </Button>
         </div>
       </CardContent>

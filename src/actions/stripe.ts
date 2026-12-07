@@ -1,4 +1,3 @@
-"use server";
 // // @see https://docs.aircode.io/guide/functions/
 // import aircode from "aircode";
 // const Stripe = require('stripe');
@@ -15,10 +14,12 @@ export default async function stripeapi(
   currency: string,
   description: string,
   name: string,
-  address: string
+  address: string,
+  tags: { testId: string; userId: string }
 ) {
-  if (process.env.NEXT_PUBLIC_STRIPE_SECRET_KEY) {
-    const stripe = new Stripe(process.env.NEXT_PUBLIC_STRIPE_SECRET_KEY, {
+  const secretKey = process.env.STRIPE_SECRET_KEY ?? process.env.NEXT_PUBLIC_STRIPE_SECRET_KEY;
+  if (secretKey) {
+    const stripe = new Stripe(secretKey, {
       apiVersion: "2023-10-16",
       typescript: true,
     });
@@ -31,6 +32,7 @@ export default async function stripeapi(
         currency,
         description,
         metadata: {
+          ...tags,
           customer_name: name,
           customer_address: address || "Lahore",
         },

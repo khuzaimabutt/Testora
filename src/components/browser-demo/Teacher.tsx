@@ -23,7 +23,7 @@ export function TeacherHome() {
     <>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-heading text-3xl font-bold">Teacher view</h1>
+          <h1 className="display text-4xl">Teacher view</h1>
           <p className="mt-1 text-gray-700">Write a test, preview it, then take it as a student.</p>
         </div>
         <Link href="/demo/teacher/new" className={btn}>Create a test</Link>
@@ -59,7 +59,7 @@ export function TeacherPreview({ id }: { id: string }) {
   return (
     <section className={card}>
       <p className="text-sm font-semibold uppercase tracking-wider text-gray-600">Teacher preview, answers shown</p>
-      <h1 className="mt-1 break-words font-heading text-2xl font-bold">{t.title}</h1>
+      <h1 className="mt-1 break-words display text-3xl">{t.title}</h1>
       {t.description && <p className="break-words text-gray-700">{t.description}</p>}
       <p className="mt-1 text-sm text-gray-600">{t.questions.length} question(s), {formatTime(t.seconds)}</p>
       <ol className="mt-6 grid gap-4">
@@ -106,7 +106,7 @@ export function TestBuilder() {
 
   return (
     <form onSubmit={save} noValidate className="space-y-5">
-      <h1 className="font-heading text-3xl font-bold">Create a test</h1>
+      <h1 className="display text-4xl">Create a test</h1>
       <div className={`${card} grid gap-4`}>
         <div>
           <Label htmlFor="t-title">Title</Label>
