@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -101,6 +102,10 @@ export default function TestForm({
   setTestDetails: (testDetails: TestDetails) => void;
   type: string;
 }) {
+  // The server and the browser can be in different time zones, so the date is formatted after loading.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -218,7 +223,7 @@ export default function TestForm({
                               !field.value && "text-muted-foreground"
                             )}
                           >
-                            {field.value ? (
+                            {mounted && field.value ? (
                               format(field.value, "PPP")
                             ) : (
                               <span>Pick a date</span>

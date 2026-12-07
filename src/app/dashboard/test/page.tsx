@@ -34,7 +34,7 @@ export default async function CreateTestPage() {
           <h1 className="display text-4xl text-ink mb-2 sm:mb-10">Tests</h1>
           {
             (role === "instructor" && (
-              <div className="space-x-2">
+              <div className="mb-4 space-x-2 sm:mb-0">
                 {withAi && (
                   <Button asChild variant="secondary">
                     <Link href="/dashboard/chat">
