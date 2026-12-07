@@ -1,47 +1,49 @@
 # Testora
 
+Timed mock tests with an answer sheet, a running clock and a marked result.
+
 Live: https://testora-evaluator.vercel.app
 
-## Demo mode
+## What it does
 
-The hosted database for this project is paused, so account dashboards on the live site cannot load data.
-Demo mode at `/demo` offers a student view (sample tests with a timer, score, answer review and history)
-and a teacher view (create, preview and take a test). It needs no account and no database, and everything
-is saved in your browser.
+- **Teachers** write questions, mark the right option for each, set the minutes and price, and publish.
+- **Students** add a free paper or pay for one, sit it against the clock and get it back marked.
+- **No account needed** to try the sample paper on the home page, or the student and teacher demo at `/demo`.
+  The demo keeps its data in your browser.
 
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+Payments run in Stripe test mode: use card `4242 4242 4242 4242`, any future date and any CVC.
 
-## Getting Started
+## How it is put together
 
-First, run the development server:
+Next.js 14 (app router), Clerk for sign-in, Prisma on Supabase Postgres, Stripe, Tailwind.
+
+- Papers are marked on the server. The right answers are not sent to the browser while a paper is being sat.
+- Server actions check who is asking before they change anything (`src/lib/access.ts`).
+- A purchase is recorded only after Stripe confirms the payment for that test, user and amount.
+- A scheduled job makes a small database read every three days so the free Supabase project does not pause.
+
+## Run it
 
 ```bash
+npm install
+npx prisma db push
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Environment variables:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Name | Needed for |
+|---|---|
+| `DATABASE_URL`, `DIRECT_DATABASE_URL` | Postgres |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Sign-in |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `STRIPE_SECRET_KEY` | Checkout |
+| `OPENAI_API_KEY` | Optional. AI drafting and marking of written answers |
+| `CRON_SECRET`, `DEMO_*` | Optional. Shared demo accounts and their nightly reset |
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+Without a working AI key the drafting button is hidden and written answers are left unmarked.
 
-## Learn More
+## Tests
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+```bash
+npx tsx --test src/lib/*.test.ts
+```
