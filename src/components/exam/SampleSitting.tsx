@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import PaperRunner, { clock, type Picks } from "./PaperRunner";
+import PaperRunner, { type Picks } from "./PaperRunner";
+import { clock } from "./format";
 import MarkedPaper from "./MarkedPaper";
 import { SAMPLE_QUESTIONS, SAMPLE_SECONDS, SAMPLE_TITLE } from "@/lib/sample-test";
 

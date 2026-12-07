@@ -1,11 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { clock, letter } from "./format";
 
 export type PaperItem = { id: number; text: string; options: string[] };
 export type Picks = Record<number, number | string>;
 
-export const letter = (i: number) => String.fromCharCode(65 + i);
-export const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
 type Props = {
   title: string;

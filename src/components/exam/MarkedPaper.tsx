@@ -1,4 +1,4 @@
-import { letter } from "./PaperRunner";
+import { letter } from "./format";
 
 export type MarkedRow = {
   question: string;
