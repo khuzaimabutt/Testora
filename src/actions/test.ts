@@ -41,7 +41,7 @@ async function markWritten(viewer: Viewer, marked: Marked[]): Promise<Marked[]> 
       return { ...m, status: mark.right ? "right" : "wrong", correct: String(mark.correct ?? ""), note: String(mark.note ?? "") };
     });
   } catch (e) {
-    console.error("AI marking failed");
+    console.error("AI marking failed", (e as any)?.name, (e as any)?.status, (e as any)?.code);
     return marked;
   }
 }
@@ -153,7 +153,7 @@ export async function createAiTest(prevState: unknown, formData: FormData) {
     const test = cleanTest(draft);
     await db.test.create({ data: { ...test.fields, userId: viewer.id, questions: { create: test.questions } } });
   } catch (e) {
-    console.error("AI drafting failed");
+    console.error("AI drafting failed", (e as any)?.name, (e as any)?.status, (e as any)?.code);
     return "The AI service did not answer. Write the test by hand instead.";
   }
   redirect("/dashboard/test");
