@@ -1,6 +1,7 @@
 "use server";
 import { db } from "@/lib/db";
 import OpenAI from "openai";
+import { AI_KEY, AI_MODEL, aiClient } from "@/lib/ai";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isDemoUser, isSeededTestId, consumeDemoAiUse, DEMO_DISABLED_MESSAGE } from "@/lib/demo";
@@ -12,18 +13,18 @@ import { cleanTest, type TestInput } from "@/lib/test-input";
 const DAILY_LIMIT_MESSAGE = "You have used today's AI requests. They reset tomorrow.";
 
 let _openai: OpenAI | null = null;
-const getOpenAI = () => (_openai ??= new OpenAI({ apiKey: process.env.OPENAI_API_KEY ?? "", timeout: 25000, maxRetries: 0 }));
+const getOpenAI = () => (_openai ??= aiClient(25000));
 
 const canWrite = (viewer: Viewer) => viewer.role === "instructor" || viewer.role === "admin";
 
 /** Fills in marks for written questions when the AI service is available. Failure leaves them unmarked. */
 async function markWritten(viewer: Viewer, marked: Marked[]): Promise<Marked[]> {
   const open = marked.filter((m) => m.status === "unmarked" && m.given);
-  if (!open.length || !process.env.OPENAI_API_KEY) return marked;
+  if (!open.length || !AI_KEY) return marked;
   if (!(await consumeDemoAiUse(viewer.id))) return marked;
   try {
     const reply = await getOpenAI().chat.completions.create({
-      model: "gpt-4o-mini",
+      model: AI_MODEL,
       response_format: { type: "json_object" },
       messages: [
         {
@@ -80,14 +81,14 @@ export async function submitAttempt(testId: number, answers: Record<number, stri
 export async function createAiTest(prevState: unknown, formData: FormData) {
   const viewer = await getViewer();
   if (!canWrite(viewer)) return "Only instructors can create tests.";
-  if (!process.env.OPENAI_API_KEY) return "AI drafting is not set up on this site.";
+  if (!AI_KEY) return "AI drafting is not set up on this site.";
   const wanted = String(formData.get("test") ?? "").slice(0, 2000);
   if (!wanted) return "Describe the test you want.";
   if (!(await consumeDemoAiUse(viewer.id))) return DAILY_LIMIT_MESSAGE;
 
   try {
     const response = await getOpenAI().chat.completions.create({
-      model: "gpt-4o-mini",
+      model: AI_MODEL,
       messages: [{ role: "user", content: wanted }],
         tools: [
           {
@@ -147,7 +148,7 @@ export async function createAiTest(prevState: unknown, formData: FormData) {
             },
           },
         ],
-        tool_choice: "required",
+        tool_choice: { type: "function", function: { name: "get_test_details" } },
     });
     const draft = JSON.parse(response.choices[0]?.message.tool_calls?.[0]?.function.arguments || "{}");
     const test = cleanTest(draft);
